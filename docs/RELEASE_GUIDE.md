@@ -1,0 +1,4 @@
+# Release guide
+Signing: copy `android/keystore.properties.example` → `android/keystore.properties` (git-ignored). Without it `assembleRelease`/`bundleRelease` produce unsigned artifacts. No production keys exist or were generated.
+Build: `cd android && gradle :app:assembleRelease :app:bundleRelease -PapiBaseUrl=https://api.example.org/ [-PapiPins=sha256/AAAA…]`. A release built without `apiBaseUrl` shows "This build has no AuraVPN server configured." and never fabricates servers (the DEV test endpoint exists only in debug builds).
+Pre-release checklist: real-server tests in TEST_PLAN.md all green; dependency vulnerability scan; Play Console → App content → foreground service declaration (systemExempted: VPN app) and VPN service declaration; Data safety (collects: none beyond what PRIVACY.md lists; encrypted in transit); privacy policy URL; trademark/name clearance for "AuraVPN"; replace placeholder support contact; targetSdk review (36 now).

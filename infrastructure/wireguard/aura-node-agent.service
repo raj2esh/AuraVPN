@@ -1,0 +1,21 @@
+# /etc/systemd/system/aura-node-agent.service  (UNVERIFIED on a live node)
+[Unit]
+Description=AuraVPN node agent
+After=network-online.target wg-quick@wg0.service
+Wants=network-online.target
+
+[Service]
+User=aura-agent
+EnvironmentFile=/etc/aura-agent.env          # AGENT_SHARED_SECRET=... (>= 32 bytes, mode 0600), WG_INTERFACE=wg0, BIND=10.100.0.2, PORT=8443
+ExecStart=/opt/aura-agent/bin/node-agent
+AmbientCapabilities=CAP_NET_ADMIN             # needed for `wg set`
+CapabilityBoundingSet=CAP_NET_ADMIN
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+StateDirectory=aura-agent                     # peers.json lives here
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

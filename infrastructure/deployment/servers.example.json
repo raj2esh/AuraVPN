@@ -1,0 +1,22 @@
+[
+  {
+    "id": "de-fra-1",
+    "name": "Frankfurt 1",
+    "countryCode": "DE",
+    "country": "Germany",
+    "city": "Frankfurt",
+    "endpointHost": "fra1.vpn.example.org",
+    "endpointPort": 51820,
+    "publicKey": "REPLACE_WITH_NODE_WIREGUARD_PUBLIC_KEY_BASE64_44_CHARS=",
+    "subnetV4": "10.66.1.0/24",
+    "subnetV6": null,
+    "dnsServers": ["10.66.1.1"],
+    "mtu": 1380,
+    "capacity": 150,
+    "status": "MAINTENANCE",
+    "agentUrl": "https://10.100.0.2:8443",
+    "supportsIpv6": false,
+    "probeUrl": "https://fra1.vpn.example.org/probe",
+    "verifyUrl": null
+  }
+]

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Needed to reach the AuraVPN control plane and to carry the tunnel. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Lets the app notice network changes and know whether a connection attempt can succeed. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- The mandatory ongoing notification while a VPN session exists. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Deliberately absent: location, contacts, camera, microphone, SMS, call log, storage, QUERY_ALL_PACKAGES. -->
+
+    <application
+        android:name=".AuraApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="AuraVPN"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AuraVPN">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Android documents "VPN apps" as eligible for systemExempted; lint only knows the exact-alarm alternatives.
+             Verified on Android 15 (no ForegroundServiceTypeNotAllowedException). -->
+        <service
+            android:name=".vpn.ConnectionService"
+            android:exported="false"
+            android:foregroundServiceType="systemExempted"
+            tools:ignore="ForegroundServicePermission" />
+    </application>
+</manifest>

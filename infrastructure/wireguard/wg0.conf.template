@@ -1,0 +1,10 @@
+# /etc/wireguard/wg0.conf  (UNVERIFIED against a live node: see docs/DEPLOYMENT.md)
+# Generate the private key ON THE NODE (umask 077; wg genkey > /etc/wireguard/server.key) and never copy it anywhere.
+# Peers are NOT listed here: the node agent adds/removes them at runtime from control-plane allocations.
+[Interface]
+Address    = 10.66.1.1/24                  # = subnetV4 gateway (.1) in servers.json
+# Address  = fd00:abcd:0:1::1/64           # only if the node really routes IPv6 (supportsIpv6 = true)
+ListenPort = 51820
+PrivateKey = __SERVER_PRIVATE_KEY_FROM_FILE__
+MTU        = 1380
+# NAT + forwarding live in nftables.conf (loaded at boot), not in PostUp hooks, so a crashed wg-quick can't leave holes.

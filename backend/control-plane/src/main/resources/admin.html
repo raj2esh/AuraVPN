@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AuraVPN admin</title>
+<style>body{font:14px system-ui;background:#0b1020;color:#e8ecff;margin:2rem}input,button,select{font:inherit;padding:.4rem .6rem;border-radius:8px;border:1px solid #3b4270;background:#151b36;color:#e8ecff}
+table{border-collapse:collapse;margin-top:1rem;width:100%}td,th{border-bottom:1px solid #2a3157;padding:.5rem;text-align:left}.ok{color:#5eead4}.bad{color:#fca5a5}h1{font-weight:600}</style></head>
+<body><h1>AuraVPN server management</h1>
+<p>The admin token is kept in this tab's memory only and is never stored.</p>
+<input id="tok" type="password" placeholder="Admin token" size="40"> <button onclick="load()">Load servers</button>
+<div id="msg"></div><table id="t"></table>
+<script>
+let token='';
+async function api(m,p,b){const r=await fetch('/admin/api/v1'+p,{method:m,headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});
+ if(!r.ok){const e=await r.json().catch(()=>({message:r.status}));throw new Error(e.message||r.status)}return r.status===204?null:r.json()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function load(){token=document.getElementById('tok').value;const m=document.getElementById('msg');m.textContent='';
+ try{const l=await api('GET','/servers');document.getElementById('t').innerHTML='<tr><th>Id</th><th>Location</th><th>Status</th><th>Health</th><th>Sessions / capacity</th><th>Actions</th></tr>'+
+ l.map(s=>`<tr><td>${esc(s.server.id)}</td><td>${esc(s.server.city)}, ${esc(s.server.country)}</td><td>${esc(s.server.status)}</td>
+ <td class="${s.healthy?'ok':'bad'}">${s.healthy?'healthy':'unreachable'}</td><td>${s.activeSessions} / ${s.server.capacity}</td>
+ <td><button onclick="setStatus('${esc(s.server.id)}','ACTIVE')">Activate</button> <button onclick="setStatus('${esc(s.server.id)}','MAINTENANCE')">Maintenance</button> <button onclick="setStatus('${esc(s.server.id)}','DISABLED')">Disable</button></td></tr>`).join('')}
+ catch(e){m.textContent='Error: '+e.message}}
+async function setStatus(id,st){try{await api('PATCH','/servers/'+encodeURIComponent(id),{status:st});load()}catch(e){document.getElementById('msg').textContent='Error: '+e.message}}
+</script></body></html>

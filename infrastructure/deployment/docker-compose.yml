@@ -1,0 +1,22 @@
+# UNVERIFIED: written without Docker access on the build host (see docs/DEPLOYMENT.md). Put TLS (Caddy/nginx) in front of control-plane.
+services:
+  db:
+    image: postgres:17
+    environment: { POSTGRES_DB: aura, POSTGRES_USER: aura, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}" }
+    volumes: [ "pgdata:/var/lib/postgresql/data" ]
+    restart: unless-stopped
+  control-plane:
+    build: { context: ../../backend, dockerfile: Dockerfile }
+    depends_on: [ db ]
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/aura
+      DB_USER: aura
+      DB_PASSWORD: "${POSTGRES_PASSWORD}"
+      ADMIN_TOKEN: "${ADMIN_TOKEN}"
+      AGENT_SHARED_SECRET: "${AGENT_SHARED_SECRET}"
+      SERVERS_FILE: /config/servers.json
+      TRUST_PROXY: "true"          # only because a TLS reverse proxy sits in front
+    volumes: [ "./servers.json:/config/servers.json:ro" ]
+    ports: [ "127.0.0.1:8080:8080" ]
+    restart: unless-stopped
+volumes: { pgdata: {} }
